@@ -160,6 +160,8 @@ export const SideNav = (props: SideNavLayoutProps) => {
                 <TooltipContent>All Federated Graphs</TooltipContent>
               </Tooltip>
 
+              <UserMenu />
+
               <Organizations />
             </div>
 
@@ -238,7 +240,6 @@ export const SideNav = (props: SideNavLayoutProps) => {
               <FiHelpCircle />
               Documentation
             </Link>
-            <UserMenu />
           </div>
         </div>
         <div className="absolute bottom-3 left-3 z-50 hidden lg:block">
