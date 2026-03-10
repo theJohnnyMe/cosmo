@@ -138,7 +138,7 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
     },
   );
 
-  const links = useMemo(() => {
+  const { links, footerLinks } = useMemo(() => {
     const basePath = `/${user?.currentOrganization.slug || organizationSlug}`;
     const nsQueryString = `?namespace=${encodeURIComponent(namespace.name)}`;
     const ctx = {
@@ -150,6 +150,9 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
 
     const navDefs: NavItemDef[] = [
       {
+        title: 'GRAPH MANAGEMENT',
+      },
+      {
         title: 'Graphs',
         href: basePath + `/graphs${nsQueryString}`,
         icon: <PiGraphLight className="size-4" />,
@@ -158,6 +161,15 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         title: 'Subgraphs',
         href: basePath + `/subgraphs${nsQueryString}`,
         icon: <Component2Icon className="size-4" />,
+      },
+      {
+        title: 'Cache Warmer',
+        href: basePath + `/cache-warmer${nsQueryString}`,
+        icon: <FaGripfire className="size-4" />,
+        showWhen: (c) => c.isAdminOrDeveloper,
+      },
+      {
+        title: 'CONFIGURATION',
       },
       {
         title: 'Feature Flags',
@@ -179,11 +191,7 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         showWhen: (c) => c.isAdminOrDeveloper,
       },
       {
-        title: 'Cache Warmer',
-        href: basePath + `/cache-warmer${nsQueryString}`,
-        icon: <FaGripfire className="size-4" />,
-        separator: true,
-        showWhen: (c) => c.isAdminOrDeveloper,
+        title: 'ACCESS & IDENTITY',
       },
       {
         title: 'Members',
@@ -202,16 +210,7 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         showWhen: (c) => c.isAdminOrDeveloper || c.isApiKeyManager,
       },
       {
-        title: 'Notifications',
-        href: basePath + '/webhooks',
-        icon: <PiBell className="size-4" />,
-        showWhen: (c) => c.isAdminOrDeveloper,
-      },
-      {
-        title: 'Webhook History',
-        href: basePath + '/webhook-history',
-        icon: <PiWebhooksLogo className="size-4" />,
-        showWhen: (c) => c.isAdminOrDeveloper,
+        title: 'MONITORING',
       },
       {
         title: 'Usage',
@@ -220,28 +219,53 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         showWhen: (c) => c.isAdminOrDeveloper,
       },
       {
+        title: 'Audit log',
+        href: basePath + '/audit-log',
+        icon: <AiOutlineAudit className="size-4" />,
+        showWhen: (c) => c.isAdmin,
+      },
+      {
+        title: 'Webhook History',
+        href: basePath + '/webhook-history',
+        icon: <PiWebhooksLogo className="size-4" />,
+        showWhen: (c) => c.isAdminOrDeveloper,
+      },
+      {
+        title: 'Notifications',
+        href: basePath + '/webhooks',
+        icon: <PiBell className="size-4" />,
+        showWhen: (c) => c.isAdminOrDeveloper,
+      },
+    ];
+
+    const links = navDefs
+      .filter((item) => item.showWhen?.(ctx) ?? true)
+      .map(({ showWhen, separatorWhen, ...link }) => ({
+        ...link,
+        separator: separatorWhen ? separatorWhen(ctx) : link.separator,
+      }));
+
+    const workspaceSettingsDefs: NavItemDef[] = [
+      {
+        title: 'Settings',
+        href: basePath + '/settings',
+        icon: <PiGear className="size-4" />,
+        showWhen: (c) => c.isAdminOrDeveloper,
+      },
+      {
         title: 'Billing',
         href: basePath + '/billing',
         icon: <PiReceipt className="size-4" />,
         showWhen: (c) => c.isAdmin && c.hasBillingPlans,
       },
-      {
-        title: 'Audit log',
-        href: basePath + '/audit-log',
-        icon: <AiOutlineAudit className="size-4" />,
-        separatorWhen: (c) => !c.isAdminOrDeveloper,
-        showWhen: (c) => c.isAdmin,
-      },
-      {
-        title: 'Settings',
-        href: basePath + '/settings',
-        icon: <PiGear className="size-4" />,
-        separator: true,
-        showWhen: (c) => c.isAdminOrDeveloper,
-      },
-      {
-        title: 'Account',
-      },
+    ];
+    const workspaceSettingsLinks = workspaceSettingsDefs
+      .filter((item) => item.showWhen?.(ctx) ?? true)
+      .map(({ showWhen, separatorWhen, ...link }) => link);
+
+    const footerLinks: Partial<NavLink>[] = [
+      ...(workspaceSettingsLinks.length > 0 ? [{ title: 'ORGANIZATION' as const }, ...workspaceSettingsLinks] : []),
+
       {
         title: (
           <>
@@ -258,28 +282,25 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         icon: <EnvelopeClosedIcon className="size-4" />,
         className: 'flex justify-between items-center w-full gap-x-1',
       },
+      { title: 'ACCOUNT' as const },
       {
-        title: 'Manage',
+        title: 'Account settings',
         href: '/account/manage',
         icon: <PiUserGear className="size-4" />,
+        separator: true,
       },
     ];
 
-    return navDefs
-      .filter((item) => item.showWhen?.(ctx) ?? true)
-      .map(({ showWhen, separatorWhen, ...link }) => ({
-        ...link,
-        separator: separatorWhen ? separatorWhen(ctx) : link.separator,
-      }));
+    return { links, footerLinks };
   }, [
     organizationSlug,
     plans.data?.plans?.length,
     user?.currentOrganization.slug,
+    user?.invitations?.length,
     namespace,
     isAdmin,
     isAdminOrDeveloper,
     isApiKeyManager,
-    user?.invitations,
   ]);
 
   return (
@@ -295,7 +316,7 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
           },
         )}
       >
-        <SideNav links={links} isBannerDisplayed={isBannerDisplayed}>
+        <SideNav links={links} footerLinks={footerLinks} isBannerDisplayed={isBannerDisplayed}>
           {children}
         </SideNav>
         <main className="flex-1 lg:pt-0">{children}</main>
