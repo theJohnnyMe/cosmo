@@ -9,17 +9,7 @@ import { useRouter } from 'next/router';
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import { AiOutlineAudit } from 'react-icons/ai';
 import { MdOutlineFeaturedPlayList, MdOutlinePolicy, MdOutlineExtension } from 'react-icons/md';
-import {
-  PiBell,
-  PiChartDonut,
-  PiGear,
-  PiGraphLight,
-  PiKey,
-  PiReceipt,
-  PiUserGear,
-  PiUsers,
-  PiWebhooksLogo,
-} from 'react-icons/pi';
+import { PiBell, PiChartDonut, PiGear, PiGraphLight, PiKey, PiReceipt, PiUsers, PiWebhooksLogo } from 'react-icons/pi';
 import { PageHeader } from './head';
 import { LayoutProps } from './layout';
 import { NavLink, SideNav } from './sidenav';
@@ -281,13 +271,6 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         href: '/account/invitations',
         icon: <EnvelopeClosedIcon className="size-4" />,
         className: 'flex justify-between items-center w-full gap-x-1',
-      },
-      { title: 'ACCOUNT' as const },
-      {
-        title: 'Account settings',
-        href: '/account/manage',
-        icon: <PiUserGear className="size-4" />,
-        separator: true,
       },
     ];
 
