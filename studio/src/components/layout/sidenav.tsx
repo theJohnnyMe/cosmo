@@ -87,7 +87,7 @@ const Organizations = () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={user.currentOrganization.name}
-        className="flex h-8 w-auto flex-1 items-center gap-x-2 rounded-md border-0 bg-transparent px-2 shadow-none outline-none ring-pink-600/50 data-[state=open]:bg-accent hover:bg-accent hover:text-accent-foreground focus-visible:ring-2"
+        className="flex h-8 w-auto flex-1 items-center gap-x-2 rounded-md border-0 bg-transparent px-2 shadow-none outline-none ring-pink-600/50 data-[state=open]:bg-accent hover:bg-primary/10 hover:text-accent-foreground focus-visible:ring-2"
       >
         <DropdownMenuLabel className="flex flex-1 truncate px-0 font-medium">
           {user.currentOrganization.name}
@@ -196,8 +196,8 @@ export const SideNav = (props: SideNavLayoutProps) => {
                       key={index}
                       href={item.href}
                       className={cn(
-                        'group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground',
-                        isCurrent ? 'bg-accent/80' : 'transparent',
+                        'group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-primary/10 hover:text-accent-foreground',
+                        isCurrent ? 'bg-primary/20' : 'transparent',
                       )}
                     >
                       {item.icon}
@@ -205,7 +205,9 @@ export const SideNav = (props: SideNavLayoutProps) => {
                       <span className={cn('whitespace-nowrap', item.className)}>{item.title}</span>
                     </Link>
                   ) : (
-                    <h4 className="hidden px-1 pb-1 pt-3 text-xs text-muted-foreground lg:block">{item.title}</h4>
+                    <h4 className="letter-spacing-0-1 hidden px-1 pb-1 pt-4 text-xs text-muted-foreground lg:block">
+                      {item.title}
+                    </h4>
                   )}
                   {item.separator && <Separator orientation="horizontal" className="my-3 hidden lg:block" />}
                 </div>
@@ -226,8 +228,8 @@ export const SideNav = (props: SideNavLayoutProps) => {
                   <Link
                     href={item.href}
                     className={cn(
-                      'group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground',
-                      isCurrent ? 'bg-accent/80' : 'transparent',
+                      'group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-primary/10 hover:text-accent-foreground',
+                      isCurrent ? 'bg-primary/20' : 'transparent',
                     )}
                   >
                     {item.icon}
@@ -242,7 +244,7 @@ export const SideNav = (props: SideNavLayoutProps) => {
           <div className="flex items-center justify-between space-x-2 pt-2">
             <Link
               href={docsBaseURL}
-              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-primary/10 hover:text-accent-foreground"
               target="_blank"
               rel="noreferrer"
             >

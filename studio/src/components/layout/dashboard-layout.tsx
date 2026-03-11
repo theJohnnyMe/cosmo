@@ -140,12 +140,7 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         href: basePath + `/subgraphs${nsQueryString}`,
         icon: <Component2Icon className="size-4" />,
       },
-      {
-        title: 'Cache Warmer',
-        href: basePath + `/cache-warmer${nsQueryString}`,
-        icon: <FaGripfire className="size-4" />,
-        showWhen: (c) => c.isAdminOrDeveloper,
-      },
+
       {
         title: 'CONFIGURATION',
       },
@@ -163,7 +158,7 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         showWhen: (c) => c.isAdminOrDeveloper,
       },
       {
-        title: 'Check Extensions',
+        title: 'Extensions',
         href: basePath + `/check-extensions${nsQueryString}`,
         icon: <MdOutlineExtension className="size-4" />,
         showWhen: (c) => c.isAdminOrDeveloper,
@@ -197,21 +192,27 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         showWhen: (c) => c.isAdminOrDeveloper,
       },
       {
-        title: 'Audit log',
-        href: basePath + '/audit-log',
-        icon: <AiOutlineAudit className="size-4" />,
-        showWhen: (c) => c.isAdmin,
+        title: 'Notifications',
+        href: basePath + '/webhooks',
+        icon: <PiBell className="size-4" />,
+        showWhen: (c) => c.isAdminOrDeveloper,
       },
       {
-        title: 'Webhook History',
+        title: 'Webhooks',
         href: basePath + '/webhook-history',
         icon: <PiWebhooksLogo className="size-4" />,
         showWhen: (c) => c.isAdminOrDeveloper,
       },
       {
-        title: 'Notifications',
-        href: basePath + '/webhooks',
-        icon: <PiBell className="size-4" />,
+        title: 'Audit Log',
+        href: basePath + '/audit-log',
+        icon: <AiOutlineAudit className="size-4" />,
+        showWhen: (c) => c.isAdmin,
+      },
+      {
+        title: 'Cache Warmer',
+        href: basePath + `/cache-warmer${nsQueryString}`,
+        icon: <FaGripfire className="size-4" />,
         showWhen: (c) => c.isAdminOrDeveloper,
       },
     ];
