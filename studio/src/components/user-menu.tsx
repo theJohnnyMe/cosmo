@@ -5,9 +5,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useCheckUserAccess } from '@/hooks/use-check-user-access';
 import { useUser } from '@/hooks/use-user';
 import { resetTracking } from '@/lib/track';
+import { useQuery } from '@connectrpc/connect-query';
+import { getBillingPlans } from '@wundergraph/cosmo-connect/dist/platform/v1/platform-PlatformService_connectquery';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { ThemeToggle } from './theme-toggle';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { Button } from './ui/button';
@@ -67,6 +71,13 @@ export const UserMenuMobile = () => {
 
 export const UserMenu = () => {
   const user = useUser();
+  const router = useRouter();
+  const organizationSlug = router.query.organizationSlug as string;
+  const checkUserAccess = useCheckUserAccess();
+  const isAdmin = checkUserAccess({ rolesToBe: ['organization-admin'] });
+  const plans = useQuery(getBillingPlans, {}, { gcTime: Infinity });
+  const hasBillingPlans = !!(plans.data?.plans?.length && process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+  const basePath = `/${user?.currentOrganization?.slug || organizationSlug}`;
 
   if (!user) return null;
 
@@ -106,6 +117,12 @@ export const UserMenu = () => {
         <Link href="/account/manage">
           <DropdownMenuItem>Account settings</DropdownMenuItem>
         </Link>
+        {isAdmin && hasBillingPlans && (
+          <Link href={basePath + '/billing'}>
+            <DropdownMenuItem>Billing</DropdownMenuItem>
+          </Link>
+        )}
+
         <DropdownMenuSeparator />
         <ThemeToggle />
         <DropdownMenuSeparator />

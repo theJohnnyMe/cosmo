@@ -1,15 +1,13 @@
 import { useCurrentOrganization } from '@/hooks/use-current-organization';
 import { formatDateTime } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
-import { useQuery } from '@connectrpc/connect-query';
 import { Component2Icon, Cross1Icon, EnvelopeClosedIcon, ExclamationTriangleIcon } from '@radix-ui/react-icons';
-import { getBillingPlans } from '@wundergraph/cosmo-connect/dist/platform/v1/platform-PlatformService_connectquery';
 import { addDays } from 'date-fns';
 import { useRouter } from 'next/router';
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import { AiOutlineAudit } from 'react-icons/ai';
 import { MdOutlineFeaturedPlayList, MdOutlinePolicy, MdOutlineExtension } from 'react-icons/md';
-import { PiBell, PiChartDonut, PiGear, PiGraphLight, PiKey, PiReceipt, PiUsers, PiWebhooksLogo } from 'react-icons/pi';
+import { PiBell, PiChartDonut, PiGraphLight, PiKey, PiUsers, PiWebhooksLogo } from 'react-icons/pi';
 import { PageHeader } from './head';
 import { LayoutProps } from './layout';
 import { NavLink, SideNav } from './sidenav';
@@ -18,7 +16,6 @@ type NavContext = {
   isAdmin: boolean;
   isAdminOrDeveloper: boolean;
   isApiKeyManager: boolean;
-  hasBillingPlans: boolean;
 };
 
 type NavItemDef = Partial<NavLink> & {
@@ -120,22 +117,13 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
 
   const isBannerDisplayed = isOrganizationDeactivated || isOrganizationPendingDeletion || !isStarBannerDisabled;
 
-  const plans = useQuery(
-    getBillingPlans,
-    {},
-    {
-      gcTime: Infinity,
-    },
-  );
-
   const { links, footerLinks } = useMemo(() => {
     const basePath = `/${user?.currentOrganization.slug || organizationSlug}`;
     const nsQueryString = `?namespace=${encodeURIComponent(namespace.name)}`;
-    const ctx = {
+    const ctx: NavContext = {
       isAdmin,
       isAdminOrDeveloper,
       isApiKeyManager,
-      hasBillingPlans: !!(plans.data?.plans?.length && process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY),
     };
 
     const navDefs: NavItemDef[] = [
@@ -235,49 +223,9 @@ export const DashboardLayout = ({ children }: LayoutProps) => {
         separator: separatorWhen ? separatorWhen(ctx) : link.separator,
       }));
 
-    const workspaceSettingsDefs: NavItemDef[] = [
-      {
-        title: 'Settings',
-        href: basePath + '/settings',
-        icon: <PiGear className="size-4" />,
-        showWhen: (c) => c.isAdminOrDeveloper,
-      },
-      {
-        title: 'Billing',
-        href: basePath + '/billing',
-        icon: <PiReceipt className="size-4" />,
-        showWhen: (c) => c.isAdmin && c.hasBillingPlans,
-      },
-    ];
-    const workspaceSettingsLinks = workspaceSettingsDefs
-      .filter((item) => item.showWhen?.(ctx) ?? true)
-      .map(({ showWhen, separatorWhen, ...link }) => link);
-
-    const footerLinks: Partial<NavLink>[] = [
-      ...(workspaceSettingsLinks.length > 0 ? [{ title: 'ORGANIZATION' as const }, ...workspaceSettingsLinks] : []),
-
-      {
-        title: (
-          <>
-            Invitations
-            {user?.invitations?.length ? (
-              <div className="relative ml-auto">
-                <div aria-hidden="true" className="absolute h-2 w-2 animate-ping rounded-full bg-blue-400" />
-                <div aria-hidden="true" className="h-2 w-2 rounded-full bg-blue-400" />
-              </div>
-            ) : null}
-          </>
-        ),
-        href: '/account/invitations',
-        icon: <EnvelopeClosedIcon className="size-4" />,
-        className: 'flex justify-between items-center w-full gap-x-1',
-      },
-    ];
-
-    return { links, footerLinks };
+    return { links, footerLinks: [] };
   }, [
     organizationSlug,
-    plans.data?.plans?.length,
     user?.currentOrganization.slug,
     user?.invitations?.length,
     namespace,

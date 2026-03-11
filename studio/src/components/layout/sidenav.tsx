@@ -9,6 +9,7 @@ import { Logo } from '../logo';
 import { Separator } from '../ui/separator';
 import { UserMenu, UserMenuMobile } from '../user-menu';
 import { LayoutProps } from './layout';
+import { useCheckUserAccess } from '@/hooks/use-check-user-access';
 import { useUser } from '@/hooks/use-user';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { FiHelpCircle } from 'react-icons/fi';
@@ -75,6 +76,8 @@ const MobileNav = () => {
 const Organizations = () => {
   const user = useContext(UserContext);
   const router = useRouter();
+  const checkUserAccess = useCheckUserAccess();
+  const isAdminOrDeveloper = checkUserAccess({ rolesToBe: ['organization-admin', 'organization-developer'] });
   const pathSegments = router.pathname.substring(1).split('/');
   const isOrganizationRoot = pathSegments.length === 2;
 
@@ -119,6 +122,12 @@ const Organizations = () => {
             );
           })}
         </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        {isAdminOrDeveloper && (
+          <Link href={`/${user.currentOrganization.slug}/settings`}>
+            <DropdownMenuItem>Organization settings</DropdownMenuItem>
+          </Link>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/create">Create a new organization</Link>
