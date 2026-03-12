@@ -86,7 +86,11 @@ export const UserMenu = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <div className="relative flex flex-row px-2 text-sm">
+        <button
+          type="button"
+          className="relative flex cursor-pointer flex-row rounded-full border-0 bg-transparent px-2 text-sm outline-none ring-pink-600/50 focus-visible:ring-2 "
+          aria-label="Open user menu"
+        >
           <Avatar className="relative h-6 w-6 cursor-pointer">
             {/* <AvatarImage alt={user.email} /> */}
             <AvatarFallback className="rounded-full bg-gradient-to-r from-indigo-500 to-pink-500 text-xs text-white">
@@ -99,7 +103,7 @@ export const UserMenu = () => {
               <div className="size-2 rounded-full bg-blue-400" />
             </div>
           ) : null}
-        </div>
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[180px]">
         <p className="cursor-text truncate px-2 py-1.5 text-sm font-semibold">{user.email}</p>

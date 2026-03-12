@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { CaretSortIcon, Cross2Icon, HamburgerMenuIcon } from '@radix-ui/react-icons';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { ReactNode, useContext, useState } from 'react';
+import { ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { UserContext } from '../app-provider';
 import { Logo } from '../logo';
 import { Separator } from '../ui/separator';
@@ -38,17 +38,32 @@ const isActive = (path: string, currentPath: string, exact = true) => {
   return path === '/' || exact ? path === currentPath : currentPath.match(path);
 };
 
+const MOBILE_NAV_ID = 'mobile-nav-panel';
+
 const MobileNav = () => {
   const user = useUser();
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    firstLinkRef.current?.focus();
+  }, []);
+
   return (
     <div
+      id={MOBILE_NAV_ID}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mobile navigation"
       className={cn(
         'fixed inset-0 top-28 z-50 grid h-[calc(100vh-112px)] grid-flow-row auto-rows-max overflow-auto border-t bg-popover shadow-md animate-in slide-in-from-bottom-64 lg:hidden',
       )}
     >
       <div className="relative z-20 grid gap-6 rounded-md p-4 text-popover-foreground">
-        <nav className="grid grid-flow-row auto-rows-max items-center justify-center space-y-2 text-center text-sm">
-          <Link href="/account/invitations" className="flex items-center justify-center gap-x-2">
+        <nav
+          className="grid grid-flow-row auto-rows-max items-center justify-center space-y-2 text-center text-sm"
+          aria-label="Mobile menu"
+        >
+          <Link ref={firstLinkRef} href="/account/invitations" className="flex items-center justify-center gap-x-2">
             Invitations
             {user?.invitations?.length && (
               <div className="relative">
@@ -62,7 +77,8 @@ const MobileNav = () => {
             href={docsBaseURL}
             className="flex items-center text-sm font-medium text-foreground/80 transition-colors hover:text-foreground"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
+            aria-label="Documentation (opens in new tab)"
           >
             Documentation
           </Link>
@@ -87,7 +103,7 @@ const Organizations = () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={user.currentOrganization.name}
-        className="flex h-8 w-auto flex-1 items-center gap-x-2 rounded-md border-0 bg-transparent px-2 shadow-none outline-none ring-pink-600/50 data-[state=open]:bg-accent hover:bg-primary/10 hover:text-accent-foreground focus-visible:ring-2"
+        className="flex h-8 w-auto flex-1 items-center gap-x-2 rounded-md border-0 bg-transparent px-2 shadow-none outline-none ring-pink-600/50 data-[state=open]:bg-primary/20 hover:bg-primary/10 hover:text-accent-foreground focus-visible:ring-2"
       >
         <DropdownMenuLabel className="flex flex-1 truncate px-0 font-medium">
           {user.currentOrganization.name}
@@ -148,10 +164,24 @@ export const SideNav = (props: SideNavLayoutProps) => {
   const router = useRouter();
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const user = useUser();
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!showMobileMenu) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowMobileMenu(false);
+        mobileMenuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [showMobileMenu]);
 
   return (
     <div className="lg:grid lg:grid-cols-[auto_1fr] lg:divide-x">
       <aside
+        aria-label="Sidebar"
         className={cn('relative z-40 flex min-w-[210px] flex-shrink-0 flex-col bg-background pt-4 lg:px-3 lg:pb-4', {
           'lg:h-[calc(100vh-32px)]': props.isBannerDisplayed,
           'lg:h-screen': !props.isBannerDisplayed,
@@ -162,7 +192,11 @@ export const SideNav = (props: SideNavLayoutProps) => {
             <div className="flex w-full items-center space-x-2">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Link href={user?.currentOrganization ? `/${user.currentOrganization.slug}` : `/`} className="ml-2">
+                  <Link
+                    className="outline-none ring-pink-600/50 focus-visible:ring-2"
+                    href={user?.currentOrganization ? `/${user.currentOrganization.slug}` : `/`}
+                    aria-label="All Federated Graphs, home"
+                  >
                     <Logo />
                   </Link>
                 </TooltipTrigger>
@@ -175,14 +209,26 @@ export const SideNav = (props: SideNavLayoutProps) => {
             </div>
 
             <button
+              ref={mobileMenuButtonRef}
+              type="button"
               className="flex items-center space-x-2 lg:hidden"
               onClick={() => setShowMobileMenu(!showMobileMenu)}
+              aria-label={showMobileMenu ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={showMobileMenu}
+              aria-controls={MOBILE_NAV_ID}
             >
-              {showMobileMenu ? <Cross2Icon className="h-5 w-5" /> : <HamburgerMenuIcon className="h-5 w-5" />}
+              {showMobileMenu ? (
+                <Cross2Icon className="h-5 w-5" aria-hidden />
+              ) : (
+                <HamburgerMenuIcon className="h-5 w-5" aria-hidden />
+              )}
             </button>
             {showMobileMenu && <MobileNav />}
           </div>
-          <nav className="flex items-center space-y-1 overflow-x-auto scrollbar-none lg:block lg:overflow-y-auto lg:overflow-x-visible lg:scrollbar-thin">
+          <nav
+            className="-mx-0.5 flex items-center space-y-1 overflow-x-auto px-0.5 pb-1 scrollbar-none lg:block lg:overflow-y-auto lg:overflow-x-visible lg:scrollbar-thin"
+            aria-label="Primary"
+          >
             {props.links?.map((item, index) => {
               if (!item) return null;
 
@@ -196,9 +242,11 @@ export const SideNav = (props: SideNavLayoutProps) => {
                       key={index}
                       href={item.href}
                       className={cn(
-                        'group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-primary/10 hover:text-accent-foreground',
+                        'group z-50 flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium outline-none ring-pink-600/50 hover:bg-primary/10 hover:text-accent-foreground focus-visible:ring-2',
                         isCurrent ? 'bg-primary/20' : 'transparent',
                       )}
+                      style={{ zIndex: 50 }}
+                      aria-current={isCurrent ? 'page' : undefined}
                     >
                       {item.icon}
 
@@ -216,7 +264,7 @@ export const SideNav = (props: SideNavLayoutProps) => {
           </nav>
         </div>
 
-        <div className="hidden flex-col gap-1 border-t pt-2 lg:flex">
+        <nav className="hidden flex-col gap-1 border-t pt-2 lg:flex" aria-label="Secondary">
           {props.footerLinks?.map((item, index) => {
             if (!item) return null;
             const isCurrent =
@@ -228,9 +276,10 @@ export const SideNav = (props: SideNavLayoutProps) => {
                   <Link
                     href={item.href}
                     className={cn(
-                      'group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-primary/10 hover:text-accent-foreground',
-                      isCurrent ? 'bg-primary/20' : 'transparent',
+                      'group flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none ring-pink-600/50 hover:bg-primary/10 hover:text-accent-foreground focus-visible:ring-2',
+                      isCurrent ? 'bg-primary/10' : 'transparent',
                     )}
+                    aria-current={isCurrent ? 'page' : undefined}
                   >
                     {item.icon}
                     <span className={cn('whitespace-nowrap', item.className)}>{item.title}</span>
@@ -244,15 +293,16 @@ export const SideNav = (props: SideNavLayoutProps) => {
           <div className="flex items-center justify-between space-x-2 pt-2">
             <Link
               href={docsBaseURL}
-              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-primary/10 hover:text-accent-foreground"
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm outline-none ring-pink-600/50 hover:bg-primary/10 hover:text-accent-foreground focus-visible:ring-2"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
+              aria-label="Documentation (opens in new tab)"
             >
               <FiHelpCircle />
               Documentation
             </Link>
           </div>
-        </div>
+        </nav>
         <div className="absolute bottom-3 left-3 z-50 hidden lg:block">
           <NewFeaturesPopup />
         </div>
